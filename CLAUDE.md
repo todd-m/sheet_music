@@ -6,6 +6,7 @@ Auto-loaded by Claude Code at session start. `README.md` has the stable architec
 
 Most recent first; sourced from `git log`.
 
+- **Dependency refresh** (2026-12) — Python 3.14 (`.python-version`; `make install` uses `python3.14`), Node 26 in CI, httpx → httpx2 (imported as `httpx` in `server.py`, so tests still patch `server.httpx`), Starlette 1.11, jsdom 31, Vitest 5 (needs `vite` listed). `make audit` now covers dev packages. `.coverage` is no longer tracked. PDF.js deliberately unchanged.
 - **App auth token** *(uncommitted)* — `/api/pdf/{id}` and `/drive/file` now require a shared secret (`Authorization: Bearer` or `?token=`), sourced from `SHEET_MUSIC_TOKEN` env var or gitignored `token.txt`; fails closed (503) if unconfigured. `/api/catalog` and the SPA stay open (titles only). The SPA prompts once for the token (stored in localStorage, helpers in `lib.js`); on 401 it clears and re-prompts once. `require_token` is duplicated in `routers/drive_file.py` on purpose (self-containment for future extraction). Closes the `TODO: add auth`. Gotcha: that router imports Google's `Request` as `GoogleAuthRequest` — bare `Request` is FastAPI's.
 
 - **Standards alignment pass** *(uncommitted)* — adopted `~/Projects/standards/STANDARDS.md`: venv renamed `env` → `.venv`, deps repinned with `~=` in `requirements.txt` (+ `ruff`, `pytest-cov`), ruff lint/format applied repo-wide (config in `pyproject.toml`), pytest coverage gate `--cov-fail-under=80` (currently 86%), JS tests migrated `node --test` → Vitest, `make lint` wired into `make ci`, GitHub Actions workflow added (`.github/workflows/ci.yml`).
@@ -23,7 +24,7 @@ Most recent first; sourced from `git log`.
 
 ## Planned / In-Progress
 
-Nothing actively tracked in the repo.
+- Remove `--ignore-vuln CVE-2026-137940` from `make audit` once a fixed Pillow is released (latest was 13.0.0 on 2026-12-23). The bug is in `ImageMath`, which neither this project nor its dependencies use.
 
 ## Conventions and Gotchas
 
