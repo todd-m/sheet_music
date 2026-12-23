@@ -1,4 +1,4 @@
-PYTHON  ?= python3
+PYTHON  ?= python3.14
 VENV    := .venv
 BIN     := $(VENV)/bin
 PORT    ?= 7001
@@ -27,9 +27,11 @@ test-py: ## Run Python tests
 test-js: ## Run client-side JS tests
 	npx vitest run
 
+# CVE-2026-137940: Pillow (via pdfplumber) ImageMath crash on a crafted image. Nothing here
+# uses ImageMath, and no fixed release exists yet (latest is 13.0.0). Remove once one ships.
 audit: ## Scan dependencies for known vulnerabilities
-	$(BIN)/pip-audit -r requirements.txt
-	npm audit --omit=dev --audit-level=high
+	$(BIN)/pip-audit -r requirements.txt --ignore-vuln CVE-2026-137940
+	npm audit --audit-level=high
 
 check-cdn: ## Verify PDF.js CDN URLs in app/index.html are reachable
 	@grep -oE 'https://cdn\.jsdelivr\.net/npm/pdfjs-dist@[a-zA-Z0-9./_-]+' app/index.html | sort -u | while read url; do \

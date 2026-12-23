@@ -24,7 +24,7 @@ import re
 import secrets
 from pathlib import Path
 
-import httpx
+import httpx2 as httpx
 from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.responses import StreamingResponse
 from fastapi.staticfiles import StaticFiles
